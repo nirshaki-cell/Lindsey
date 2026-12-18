@@ -195,6 +195,11 @@ textarea.body:focus{background-color:rgba(242,201,76,.04)}
   }
   ta.addEventListener('input', () => { grow(); queue(); });
   view.textContent = 'Opening…';
+  // Always begin at the house, even if the link was copied from a later page
+  if (location.hash) {
+    try { history.replaceState(null, '', location.pathname + location.search); }
+    catch (e) { location.hash = ''; }
+  }
   show();
 
   let ref = null, saved = '', loaded = false, timer = null, writing = false, again = false;
