@@ -163,21 +163,27 @@ textarea.body:focus{background-color:rgba(242,201,76,.04)}
   const status = document.getElementById('status');
   let isOwner = false;
 
+  // Visitors always start at the house; a link's #ending can only return to a page already reached by clicking
+  const reached = new Set([home]);
+  let current = home;
   const show = () => {
     const h = location.hash;
-    const page = h === '#desk' ? desk : h === '#letter' ? env : h === '#read' ? read : home;
+    let page = h === '#desk' ? desk : h === '#letter' ? env : h === '#read' ? read : home;
+    if (!reached.has(page)) page = current;
+    current = page;
     for (const el of [home, desk, env, read]) el.classList.toggle('on', el === page);
     if (page === env) envbtn.classList.remove('open');
     status.hidden = page !== read || !isOwner;
     if (page === read) grow();
   };
-  home.addEventListener('click', () => { location.hash = 'desk'; });
-  desk.addEventListener('click', () => { location.hash = 'letter'; });
+  home.addEventListener('click', () => { reached.add(desk); location.hash = 'desk'; show(); });
+  desk.addEventListener('click', () => { reached.add(env); location.hash = 'letter'; show(); });
   envbtn.addEventListener('click', () => {
     if (envbtn.classList.contains('open')) return;
     envbtn.classList.add('open');
+    reached.add(read);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(() => { location.hash = 'read'; }, reduce ? 0 : 1050);
+    setTimeout(() => { location.hash = 'read'; show(); }, reduce ? 0 : 1050);
   });
   window.addEventListener('hashchange', show);
 
